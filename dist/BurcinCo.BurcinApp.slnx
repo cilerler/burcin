@@ -1,0 +1,72 @@
+<Solution>
+	<Folder Name="/Solution Items/">
+		<File Path=".dockerignore" />
+		<File Path=".editorconfig" />
+		<File Path=".gitattributes" />
+		<File Path=".gitignore" />
+		<File Path="Directory.Build.props" />
+		<File Path="Directory.Build.local.props.example" />
+		<File Path="Directory.Build.targets" />
+		<File Path="Directory.Packages.props" />
+		<File Path="global.json" />
+		<File Path="LICENSE" />
+		<File Path="README.md" />
+		<File Path="nuget.config.example" />
+	</Folder>
+	<Folder Name="/src/">
+		<!--#if (EntityFrameworkScaffold) -->
+		<!-- Shared persistence: entities, DbContext, single migrations project. -->
+		<Project Path="src/BurcinCo.BurcinApp.Models/BurcinCo.BurcinApp.Models.csproj" />
+		<Project Path="src/BurcinCo.BurcinApp.Data/BurcinCo.BurcinApp.Data.csproj" />
+		<Project Path="src/BurcinCo.BurcinApp.Migrations/BurcinCo.BurcinApp.Migrations.csproj" />
+		<!--#endif -->
+
+		<!--#if (Sample) -->
+		<!-- Reference modules. Each module is a pair of csprojs: the implementation +
+		     a sibling `*.Abstractions` csproj holding the public cross-module contract (interfaces,
+		     requests, responses, events). Modules that consume another module ProjectReference ONLY
+		     its sibling Abstractions csproj, never the implementation — the compiler enforces the
+		     boundary. Folder hierarchy inside the implementation:
+		       Modules.Recipe/Catalog/{Recipe,Chef,Category}/...
+		       Modules.Nutrition/Tracking/NutritionFact/{...,Clients/RecipeClient.cs}
+		     Host adds them as ProjectReferences. Runtime activation per deployment is gated by
+		     Microsoft.FeatureManagement flags (Modules.Recipe, Modules.Nutrition, Modules.Sourcing).
+		     All reference modules are Sample-gated — Sample=off produces a bring-your-own-modules
+		     skeleton with EF infrastructure (Models/Data/Migrations) but no demo modules. -->
+		<Project Path="src/BurcinCo.BurcinApp.Modules.Recipe/BurcinCo.BurcinApp.Modules.Recipe.csproj" />
+		<Project Path="src/BurcinCo.BurcinApp.Modules.Recipe.Abstractions/BurcinCo.BurcinApp.Modules.Recipe.Abstractions.csproj" />
+		<Project Path="src/BurcinCo.BurcinApp.Modules.Nutrition/BurcinCo.BurcinApp.Modules.Nutrition.csproj" />
+		<Project Path="src/BurcinCo.BurcinApp.Modules.Sourcing/BurcinCo.BurcinApp.Modules.Sourcing.csproj" />
+		<Project Path="src/BurcinCo.BurcinApp.Modules.Sourcing.Abstractions/BurcinCo.BurcinApp.Modules.Sourcing.Abstractions.csproj" />
+		<!--#endif -->
+
+		<Project Path="src/BurcinCo.BurcinApp.Host/BurcinCo.BurcinApp.Host.csproj" />
+		<Project Path="src/BurcinCo.BurcinApp.Gateway/BurcinCo.BurcinApp.Gateway.csproj" />
+		<Project Path="src/BurcinCo.BurcinApp.AppHost/BurcinCo.BurcinApp.AppHost.csproj" />
+
+		<!--#if (ClientShared) -->
+		<Project Path="src/BurcinCo.BurcinApp.Client.Shared/BurcinCo.BurcinApp.Client.Shared.csproj" />
+		<!--#endif -->
+		<!--#if (Web) -->
+		<Project Path="src/BurcinCo.BurcinApp.Client.Web/BurcinCo.BurcinApp.Client.Web.csproj" />
+		<!--#endif -->
+		<!--#if (Maui) -->
+		<Project Path="src/BurcinCo.BurcinApp.Client.Maui/BurcinCo.BurcinApp.Client.Maui.csproj" />
+		<!--#endif -->
+	</Folder>
+	<Folder Name="/tests/">
+		<!-- Runner-owned process and public-boundary coverage is generated for every application. -->
+		<Project Path="tests/BurcinCo.BurcinApp.Host.Integration.Tests/BurcinCo.BurcinApp.Host.Integration.Tests.csproj" />
+		<Project Path="tests/BurcinCo.BurcinApp.Gateway.Integration.Tests/BurcinCo.BurcinApp.Gateway.Integration.Tests.csproj" />
+		<Project Path="tests/BurcinCo.BurcinApp.AppHost.E2E.Tests/BurcinCo.BurcinApp.AppHost.E2E.Tests.csproj" />
+		<!--#if (Web) -->
+		<Project Path="tests/BurcinCo.BurcinApp.Client.Web.Integration.Tests/BurcinCo.BurcinApp.Client.Web.Integration.Tests.csproj" />
+		<!--#endif -->
+		<!--#if (Sample) -->
+		<!-- Sample-gated suites exercise the reference modules. -->
+		<Project Path="tests/BurcinCo.BurcinApp.Modules.Recipe.Integration.Tests/BurcinCo.BurcinApp.Modules.Recipe.Integration.Tests.csproj" />
+		<Project Path="tests/BurcinCo.BurcinApp.Modules.Nutrition.Integration.Tests/BurcinCo.BurcinApp.Modules.Nutrition.Integration.Tests.csproj" />
+		<Project Path="tests/BurcinCo.BurcinApp.Modules.Sourcing.Integration.Tests/BurcinCo.BurcinApp.Modules.Sourcing.Integration.Tests.csproj" />
+		<!--#endif -->
+	</Folder>
+</Solution>

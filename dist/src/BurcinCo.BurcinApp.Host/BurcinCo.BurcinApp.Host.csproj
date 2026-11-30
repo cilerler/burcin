@@ -1,0 +1,112 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<UserSecretsId>BurcinCo.BurcinApp.Host</UserSecretsId>
+		<Version>0.1</Version>
+		<!-- <NoWarn>$(NoWarn);1591;1603;5119;1504;5104</NoWarn> -->
+	</PropertyGroup>
+	<!--#if (TemplateEditMode)-->
+	<PropertyGroup>
+		<DefineConstants>$(DefineConstants);ODataServices;EntityFrameworkScaffold;CacheSqlServer;CacheRedis;Sample;</DefineConstants>
+		<!-- Reference https://github.com/dotnet/templating/issues/1438 -->
+		<ODataServices>true</ODataServices>
+		<EntityFrameworkScaffold>true</EntityFrameworkScaffold>
+		<CacheSqlServer>true</CacheSqlServer>
+		<CacheRedis>true</CacheRedis>
+		<Sample>true</Sample>
+	</PropertyGroup>
+	<!--#endif-->
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" />
+		<PackageReference Include="Microsoft.VisualStudio.Azure.Kubernetes.Tools.Targets" />
+
+		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+		<PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+		<PackageReference Include="Microsoft.OpenApi" />
+		<PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+		<PackageReference Include="Microsoft.Extensions.Caching.SqlServer" Condition="'$(CacheSqlServer)' == 'true'" />
+		<PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Condition="'$(CacheRedis)' == 'true'" />
+		<PackageReference Include="Microsoft.Extensions.Caching.Hybrid" />
+		<PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.Common" />
+		<PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.ResourceUtilization" />
+		<PackageReference Include="Microsoft.Extensions.ServiceDiscovery" />
+		<PackageReference Include="Microsoft.FeatureManagement.AspNetCore" />
+		<PackageReference Include="Microsoft.AspNetCore.OData" Condition="'$(ODataServices)' == 'true'" />
+		<PackageReference Include="Scalar.AspNetCore" />
+		<PackageReference Include="morelinq" />
+		<PackageReference Include="CsvHelper" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
+		<PackageReference Include="AspNetCore.HealthChecks.SqlServer" />
+		<PackageReference Include="AspNetCore.HealthChecks.RabbitMQ" />
+		<PackageReference Include="AspNetCore.HealthChecks.Redis" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(UseLocalRuyaSource)' != 'true'">
+		<PackageReference Include="Ruya.AspNetCore.Diagnostics" />
+		<PackageReference Include="Ruya.AspNetCore.Middleware" />
+		<PackageReference Include="Ruya.Diagnostics" />
+		<PackageReference Include="Ruya.EntityFrameworkCore.SqlServer" Condition="'$(EntityFrameworkScaffold)' == 'true'" />
+		<PackageReference Include="Ruya.Extensions.Configuration" />
+		<PackageReference Include="Ruya.Extensions.Hosting" />
+		<PackageReference Include="Ruya.OpenTelemetry" />
+		<PackageReference Include="Ruya.Primitives" />
+		<PackageReference Include="Ruya.Services.DistributedLock" Condition="'$(CacheRedis)' == 'true'" />
+		<PackageReference Include="Ruya.Services.DistributedLock.Redis" Condition="'$(CacheRedis)' == 'true'" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(UseLocalRuyaSource)' == 'true'">
+		<ProjectReference Include="$(LibrariesRoot)\src\Ruya.AspNetCore.Diagnostics\Ruya.AspNetCore.Diagnostics.csproj" />
+		<ProjectReference Include="$(LibrariesRoot)\src\Ruya.AspNetCore.Middleware\Ruya.AspNetCore.Middleware.csproj" />
+		<ProjectReference Include="$(LibrariesRoot)\src\Ruya.Diagnostics\Ruya.Diagnostics.csproj" />
+		<ProjectReference Include="$(LibrariesRoot)\src\Ruya.Primitives\Ruya.Primitives.csproj" />
+		<ProjectReference Include="$(LibrariesRoot)\src\Ruya.EntityFrameworkCore.SqlServer\Ruya.EntityFrameworkCore.SqlServer.csproj" Condition="'$(EntityFrameworkScaffold)' == 'true'" />
+		<ProjectReference Include="$(LibrariesRoot)\src\Ruya.Extensions.Configuration\Ruya.Extensions.Configuration.csproj" />
+		<ProjectReference Include="$(LibrariesRoot)\src\Ruya.Extensions.Hosting\Ruya.Extensions.Hosting.csproj" />
+		<ProjectReference Include="$(LibrariesRoot)\src\Ruya.OpenTelemetry\Ruya.OpenTelemetry.csproj" />
+		<ProjectReference Include="$(LibrariesRoot)\src\Ruya.Services.DistributedLock.Redis\Ruya.Services.DistributedLock.Redis.csproj" Condition="'$(CacheRedis)' == 'true'" />
+		<ProjectReference Include="$(LibrariesRoot)\src\Ruya.Services.DistributedLock\Ruya.Services.DistributedLock.csproj" Condition="'$(CacheRedis)' == 'true'" />
+	</ItemGroup>
+
+	<!--#if (EntityFrameworkScaffold)-->
+	<ItemGroup>
+		<ProjectReference Include="..\BurcinCo.BurcinApp.Data\BurcinCo.BurcinApp.Data.csproj" />
+	</ItemGroup>
+	<!--#endif-->
+
+	<!--#if (Sample)-->
+	<!-- Broker side of the reliable-messaging stack. Persistence side (EF stores, interceptor, model)
+	     lives in Data. Host owns: the broker provider (RabbitMQ), the outbound dispatcher that drains
+	     Outbox rows to the broker, and the AddReliableMessaging() composition root that Data builds onto. -->
+	<ItemGroup Condition="'$(UseLocalRuyaSource)' != 'true'">
+		<PackageReference Include="Ruya.Services.MessageQueue" />
+		<PackageReference Include="Ruya.Services.MessageQueue.RabbitMq" />
+		<PackageReference Include="Ruya.Services.ReliableMessaging" />
+		<PackageReference Include="Ruya.Services.ReliableMessaging.MessageQueue" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(UseLocalRuyaSource)' == 'true'">
+		<ProjectReference Include="$(LibrariesRoot)\src\Ruya.Services.MessageQueue\Ruya.Services.MessageQueue.csproj" />
+		<ProjectReference Include="$(LibrariesRoot)\src\Ruya.Services.MessageQueue.RabbitMq\Ruya.Services.MessageQueue.RabbitMq.csproj" />
+		<ProjectReference Include="$(LibrariesRoot)\src\Ruya.Services.ReliableMessaging\Ruya.Services.ReliableMessaging.csproj" />
+		<ProjectReference Include="$(LibrariesRoot)\src\Ruya.Services.ReliableMessaging.MessageQueue\Ruya.Services.ReliableMessaging.MessageQueue.csproj" />
+	</ItemGroup>
+	<!--#endif-->
+
+	<!-- Reference modules. All ship in the image; runtime activation per deployment is gated by
+	     Microsoft.FeatureManagement flags (Modules.Recipe, Modules.Nutrition, Modules.Sourcing)
+	     checked in ProgramExtensionsCustom.cs. Module projects depend on the shared DbContext
+	     (Data) and the EF-backed Models, so they're only present when EntityFramework is enabled.
+	     Each module implementation references its own sibling Abstractions project. Host does not consume
+	     those contracts directly; it references only implementation projects and calls their composition
+	     wrappers (including Sourcing's broker-contract metadata registration).
+	     All reference modules are Sample-gated — Sample=off produces a bring-your-own-modules skeleton. -->
+	<!--#if (Sample)-->
+	<ItemGroup>
+		<ProjectReference Include="..\BurcinCo.BurcinApp.Modules.Recipe\BurcinCo.BurcinApp.Modules.Recipe.csproj" />
+		<ProjectReference Include="..\BurcinCo.BurcinApp.Modules.Nutrition\BurcinCo.BurcinApp.Modules.Nutrition.csproj" />
+		<ProjectReference Include="..\BurcinCo.BurcinApp.Modules.Sourcing\BurcinCo.BurcinApp.Modules.Sourcing.csproj" />
+	</ItemGroup>
+	<!--#endif-->
+</Project>

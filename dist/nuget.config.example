@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="nuget" value="https://api.nuget.org/v3/index.json" protocolVersion="3" />
+    <!--#if (NugetSourceGitHub)-->
+    <add key="github" value="https://nuget.pkg.github.com/burcinco/index.json" />
+    <!--#endif-->
+    <!--#if (NugetSourceAzureDevOps)-->
+    <add key="azure" value="https://pkgs.dev.azure.com/burcinco/_packaging/your-feed-name/nuget/v3/index.json" />
+    <!--#endif-->
+  </packageSources>
+  <activePackageSource>
+    <add key="All" value="(Aggregate source)" />
+  </activePackageSource>
+  <!--#if (NugetSourceExists)-->
+  <packageSourceCredentials>
+  <!--#if (NugetSourceGitHub)-->
+    <github>
+      <add key="Username" value="GITHUB_USERNAME" />
+      <add key="ClearTextPassword" value="GITHUB_TOKEN" />
+    </github>
+  <!--#endif-->
+  <!--#if (NugetSourceAzureDevOps)-->
+    <azure>
+      <add key="Username" value="AZURE_USERNAME" />
+      <add key="ClearTextPassword" value="AZURE_DEVOPS_PAT" />
+    </azure>
+  <!--#endif-->
+  </packageSourceCredentials>
+  <!--#endif-->
+</configuration>
