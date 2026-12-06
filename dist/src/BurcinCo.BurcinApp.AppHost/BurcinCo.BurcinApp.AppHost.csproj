@@ -1,8 +1,8 @@
-﻿<Project Sdk="Aspire.AppHost.Sdk/13.5.2">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<AspireUseCliBundle>true</AspireUseCliBundle>
 		<UserSecretsId>BurcinCo.BurcinApp.AppHost</UserSecretsId>
 		<Version>0.1</Version>
@@ -22,6 +22,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="Aspire.Hosting.AppHost" />
+		<PackageReference Include="Aspire.Hosting.Dotnet" />
 		<PackageReference Include="Aspire.Hosting.Docker" />
 		<!--#if (Maui)-->
 		<PackageReference Include="Aspire.Hosting.Maui" />
@@ -29,12 +30,6 @@
 		<PackageReference Include="Aspire.Hosting.SqlServer" />
 		<PackageReference Include="Aspire.Hosting.Redis" />
 		<PackageReference Include="Aspire.Hosting.RabbitMQ" />
-		<PackageReference Include="MessagePack" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<ProjectReference Include="..\BurcinCo.BurcinApp.Host\BurcinCo.BurcinApp.Host.csproj" />
-		<ProjectReference Include="..\BurcinCo.BurcinApp.Gateway\BurcinCo.BurcinApp.Gateway.csproj" />
 	</ItemGroup>
 
 </Project>

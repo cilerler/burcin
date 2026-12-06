@@ -1,4 +1,4 @@
-@host = 127.0.01:443
+@host = 127.0.0.1:443
 @baseUrl = https://{{host}}/odata
 @entitySet = Recipe
 @finalUrl = {{baseUrl}}/{{entitySet}}

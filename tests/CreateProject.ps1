@@ -1,4 +1,4 @@
-param(
+﻿param(
 	[switch]$Versioned,
 	# Drops the target database on the persistent local mssql instance before regen so the
 	# subsequent `dotnet ef database update` runs against a fresh schema. Off by default —
@@ -82,10 +82,10 @@ try {
 
 	# Pack through the same project used by CI so dotfiles survive and no nuget.exe dependency is required.
 	$packageOutputPath = ".\artifacts\packages"
-	dotnet pack .\burcin.pack.csproj --output $packageOutputPath -p:NuspecProperties="version=10.0.0-local"
+	dotnet pack .\burcin.pack.csproj --output $packageOutputPath -p:NuspecProperties="version=11.0.0-local"
 	if ($LASTEXITCODE -ne 0) { throw "dotnet pack failed with exit code $LASTEXITCODE." }
 
-	$nupkg = Get-ChildItem -Path $packageOutputPath -Filter "Burcin.Templates.CSharp.10.0.0-local.nupkg" | Select-Object -First 1
+	$nupkg = Get-ChildItem -Path $packageOutputPath -Filter "Burcin.Templates.CSharp.11.0.0-local.nupkg" | Select-Object -First 1
 	if ($null -eq $nupkg) { throw "Packed template was not found under '$packageOutputPath'." }
 
 	# Use a private hive so verification never replaces or uninstalls the developer's global template.

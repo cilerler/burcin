@@ -1,4 +1,4 @@
-using BurcinCo.BurcinApp.Gateway.Webhook.Api.Filters;
+﻿using BurcinCo.BurcinApp.Gateway.Webhook.Api.Filters;
 
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -22,7 +22,6 @@ internal static class WebhookApi
 			.RequireRateLimiting(RateLimitingConstants.Policies.Webhook)
 			.WithName("PostWebhook")
 			.WithTags(Constants.OpenApiTag)
-			.WithOpenApi()
 			.Produces(StatusCodes.Status202Accepted)
 			.ProducesValidationProblem(StatusCodes.Status400BadRequest)
 			.Produces(StatusCodes.Status401Unauthorized)

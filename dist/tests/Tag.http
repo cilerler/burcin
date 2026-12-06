@@ -2,7 +2,7 @@
 # memory (ConcurrentDictionary inside TagService); there's no DbSet, no migration. The HTTP surface
 # is identical to a DB-backed entity — the only thing that differs is what TagService.QueryAll()
 # returns (an in-memory IQueryable instead of an EF DbSet).
-@host = 127.0.01:443
+@host = 127.0.0.1:443
 @baseUrl = https://{{host}}/odata
 @entitySet = Tag
 @finalUrl = {{baseUrl}}/{{entitySet}}

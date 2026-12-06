@@ -10,7 +10,7 @@ namespace BurcinCo.BurcinApp.AppHost;
 
 internal static class Program
 {
-	private static readonly string VolumeDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), @".docker/volumes/mySolution");
+	private static readonly string _volumeDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), @".docker/volumes/mySolution");
 
 	// ReSharper disable once InconsistentNaming
 	public static async Task Main(string[] args)
@@ -45,8 +45,8 @@ internal static class Program
 		var redisPassword = builder.AddParameter("redis-password", secret: true);
 		var cache = builder.AddRedis("redis", 6379, redisPassword)
 		.WithContainerName("redis")
-		.WithImageTag("8.2")
-		.WithBindMount(source: Path.Combine(VolumeDirectory, "redis/data"), target: "/data")
+		.WithImageTag("8.12.0")
+		.WithBindMount(source: Path.Combine(_volumeDirectory, "redis/data"), target: "/data")
 		.WithLifetime(ContainerLifetime.Persistent)
 		.WithEndpoint("tcp", ep => { ep.Port = 6379; ep.IsProxied = false; ep.IsExternal = true; })
 		.PublishAsDockerComposeService((resource, service) =>
@@ -61,8 +61,8 @@ internal static class Program
 		{
 			_.WithManifestPublishingCallback(_ => Task.CompletedTask)
 			.WithContainerName("redis-insight")
-			.WithImage("redis/redisinsight:2.70")
-			.WithBindMount(Path.Combine(VolumeDirectory, "redis-insight/data"), "/db", false)
+			.WithImage("redis/redisinsight:3.10.2")
+			.WithBindMount(Path.Combine(_volumeDirectory, "redis-insight/data"), "/data", false)
 			.WithEndpoint("http", ep => { ep.Port = 16379; ep.IsProxied = false; ep.IsExternal = true; })
 			.WithLifetime(ContainerLifetime.Persistent)
 				.PublishAsDockerComposeService((resource, service) =>
@@ -83,8 +83,8 @@ internal static class Program
 		.WithContainerName("rabbitmq")
 		.WithImageTag("4.2-management")
 		.WithEnvironment("RABBITMQ_PLUGINS_DIR", "/opt/rabbitmq/plugins:/usr/lib/rabbitmq/plugins")
-		.WithBindMount(Path.Combine(VolumeDirectory, "rabbitmq/mnesia"), "/usr/lib/rabbitmq/mnesia", false)
-		.WithBindMount(Path.Combine(VolumeDirectory, "rabbitmq-plugins"), "/usr/lib/rabbitmq/plugins", true)
+		.WithBindMount(Path.Combine(_volumeDirectory, "rabbitmq/mnesia"), "/usr/lib/rabbitmq/mnesia", false)
+		.WithBindMount(Path.Combine(_volumeDirectory, "rabbitmq-plugins"), "/usr/lib/rabbitmq/plugins", true)
 		.WithEndpoint("tcp", ep => { ep.Port = 5672; ep.IsProxied = false; ep.IsExternal = true; })
 		.WithLifetime(ContainerLifetime.Persistent)
 		.WithManagementPlugin(15672)
@@ -117,8 +117,8 @@ internal static class Program
 							.WithContainerName("mssql")
 							.WithImageRegistry("")
 							.WithImage("cilerler/mssql-server-linux")
-							.WithImageTag("2022-CU22-ubuntu-22.04")
-							.WithDataBindMount(Path.Combine(VolumeDirectory, "mssql"))
+							.WithImageTag("2025-CU7-ubuntu-24.04")
+							.WithDataBindMount(Path.Combine(_volumeDirectory, "mssql"))
 							.WithEndpoint("tcp", ep => { ep.Port = 1433; ep.IsProxied = false; ep.IsExternal = true; })
 							.WithLifetime(ContainerLifetime.Persistent)
 							// .WithEnvironment("ACCEPT_EULA", "Y!")
@@ -145,7 +145,7 @@ internal static class Program
 		#region Durable Task Framework Monitor
 		var dfmUsername = builder.AddParameter("dfm-username", secret: true);
 		var dfmPassword = builder.AddParameter("dfm-password", secret: true);
-		builder.AddContainer("dfm", "scaletone/durablefunctionsmonitor.mssql", "6.7")
+		builder.AddContainer("dfm", "scaletone/durablefunctionsmonitor.mssql", "6.8")
 			.WithContainerName("dfm")
 			.WithEndpoint("http", ep => { ep.Port = 7072; ep.TargetPort = 80; ep.IsProxied = false; ep.IsExternal = true; })
 			.WithEnvironment("DFM_SQL_CONNECTION_STRING", ReferenceExpression.Create($"data source={databaseServer.Resource.PrimaryEndpoint};initial catalog=DurableTaskFramework;persist security info=True;user id={dfmUsername};password={dfmPassword};Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;App=DurableFunctionsMonitor;"))
@@ -163,7 +163,7 @@ internal static class Program
 		// var myqueue = builder.AddConnectionString("queue");
 		// var mydatabase = builder.AddConnectionString("database");
 
-		var host = builder.AddProject<Projects.BurcinCo_BurcinApp_Host>("host", "BurcinCo.BurcinApp.Host")
+		var host = builder.AddDotnetProject("host", "../BurcinCo.BurcinApp.Host/BurcinCo.BurcinApp.Host.csproj", options => options.LaunchProfileName = "BurcinCo.BurcinApp.Host")
 			.WithHttpHealthCheck("/healthz")
 			.WithReference(cache, "RedisConnection")
 			.WaitFor(cache)
@@ -173,11 +173,11 @@ internal static class Program
 			.WaitFor(database)
 			.PublishAsDockerComposeService((resource, service) =>
 			{
-		 		service.Name = "burcinco.burcinapp.host";
+				service.Name = "burcinco.burcinapp.host";
 				service.Restart = "unless-stopped";
 			});
 
-		var gateway = builder.AddProject<Projects.BurcinCo_BurcinApp_Gateway>("gateway", "BurcinCo.BurcinApp.Gateway")
+		var gateway = builder.AddDotnetProject("gateway", "../BurcinCo.BurcinApp.Gateway/BurcinCo.BurcinApp.Gateway.csproj", options => options.LaunchProfileName = "BurcinCo.BurcinApp.Gateway")
 			.WithEndpoint("http", ep => { ep.Port = 80; ep.TargetPort = 80; ep.IsProxied = false; ep.IsExternal = true; })
 			.WithEndpoint("https", ep => { ep.Port = 443; ep.TargetPort = 443; ep.IsProxied = false; ep.IsExternal = true; })
 			.WithReference(host)
@@ -196,7 +196,7 @@ internal static class Program
 			});
 
 #if (Web)
-		var clientWeb = builder.AddProject(
+		var clientWeb = builder.AddDotnetProject(
 				"client-web",
 				"../BurcinCo.BurcinApp.Client.Web/BurcinCo.BurcinApp.Client.Web.csproj")
 			.WithExternalHttpEndpoints()

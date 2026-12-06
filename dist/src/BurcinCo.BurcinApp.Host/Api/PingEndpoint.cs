@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Builder;
+﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 
@@ -12,7 +12,8 @@ internal static class PingEndpoint
 			.WithName("Ping")
 			.WithTags("Host")
 			.Produces(StatusCodes.Status200OK, contentType: "text/plain")
-			.AllowAnonymous();
+			.AllowAnonymous()
+			.ShortCircuit();
 
 		return endpoints;
 	}

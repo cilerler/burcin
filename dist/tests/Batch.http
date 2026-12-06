@@ -13,7 +13,7 @@
 # Server wiring:
 #   - DefaultODataBatchHandler passed to AddRouteComponents in ProgramExtensionsCustom
 #   - app.UseODataBatching() before app.UseRouting in the pipeline
-@host = 127.0.01:443
+@host = 127.0.0.1:443
 @batchUrl = https://{{host}}/odata/$batch
 
 ###

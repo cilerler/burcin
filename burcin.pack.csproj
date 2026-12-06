@@ -7,7 +7,7 @@
        NoDefaultExcludes=true preserves the template's dotfiles (.template.config,
        .github, .vscode, .editorconfig, .gitignore, ...). -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <EnableDefaultItems>false</EnableDefaultItems>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <NuspecFile>burcin.nuspec</NuspecFile>

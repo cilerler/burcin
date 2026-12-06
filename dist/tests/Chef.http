@@ -1,6 +1,6 @@
 # Aspire Gateway is fronted on https://localhost:443; it forwards everything to the `host` resource.
 # All entity CRUD goes through the OData controllers under /odata/<EntitySet>.
-@host = 127.0.01:443
+@host = 127.0.0.1:443
 @baseUrl = https://{{host}}/odata
 @entitySet = Chef
 @finalUrl = {{baseUrl}}/{{entitySet}}

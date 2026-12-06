@@ -1,10 +1,9 @@
-using System;
-
+﻿using System;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.FeatureManagement;
 using Microsoft.FeatureManagement.FeatureFilters;
@@ -14,7 +13,6 @@ using Ruya.Diagnostics.DistributedTracing;
 using Ruya.Extensions.Configuration;
 using Ruya.OpenTelemetry;
 using Ruya.Primitives;
-
 using NetworkSecurityConstants = BurcinCo.BurcinApp.Gateway.NetworkSecurity.Constants;
 
 namespace BurcinCo.BurcinApp.Gateway;
@@ -114,11 +112,11 @@ internal static class ProgramExtensions
 		var healthGroup = app.MapGroup("")
 			.AllowAnonymous()
 			.DisableRateLimiting();
-		healthGroup.MapHealthChecks("/health");
-		healthGroup.MapHealthChecks("/healthz", readyOptions);
-		healthGroup.MapHealthChecks("/healthz/ready", readyOptions);
-		healthGroup.MapHealthChecks("/healthz/live", liveOptions);
-		healthGroup.MapHealthChecks("/healthz/startup", startupOptions);
+		healthGroup.MapHealthChecks("/health").ShortCircuit();
+		healthGroup.MapHealthChecks("/healthz", readyOptions).ShortCircuit();
+		healthGroup.MapHealthChecks("/healthz/ready", readyOptions).ShortCircuit();
+		healthGroup.MapHealthChecks("/healthz/live", liveOptions).ShortCircuit();
+		healthGroup.MapHealthChecks("/healthz/startup", startupOptions).ShortCircuit();
 
 		app.UseMiddlewareForFeature<AppEnvironmentResponseHeadersMiddleware>(AppEnvironmentResponseHeadersSettings.FeatureFlag);
 

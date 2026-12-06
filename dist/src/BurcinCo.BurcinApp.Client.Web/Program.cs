@@ -1,4 +1,4 @@
-using BurcinCo.BurcinApp.Client.Shared;
+﻿using BurcinCo.BurcinApp.Client.Shared;
 using BurcinCo.BurcinApp.Client.Web.Components;
 
 using Microsoft.AspNetCore.Builder;
@@ -39,9 +39,9 @@ app.MapStaticAssets();
 var liveOptions = new HealthCheckOptions { Predicate = _ => false };
 var readyOptions = new HealthCheckOptions { Predicate = _ => true };
 var healthGroup = app.MapGroup("").AllowAnonymous();
-healthGroup.MapHealthChecks("/healthz/live", liveOptions);
-healthGroup.MapHealthChecks("/healthz/ready", readyOptions);
-healthGroup.MapHealthChecks("/healthz/startup", readyOptions);
+healthGroup.MapHealthChecks("/healthz/live", liveOptions).ShortCircuit();
+healthGroup.MapHealthChecks("/healthz/ready", readyOptions).ShortCircuit();
+healthGroup.MapHealthChecks("/healthz/startup", readyOptions).ShortCircuit();
 
 app.MapRazorComponents<App>()
 	.AddInteractiveServerRenderMode()

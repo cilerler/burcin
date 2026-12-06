@@ -2,7 +2,7 @@
 # /odata/NutritionFact/123 treats 123 as the RecipeId.
 # POST validates the referenced Recipe exists (404 returned if not — cross-module FK check
 # via IRecipeService, which is in-process when Recipe is in the same deployment, HTTP otherwise).
-@host = 127.0.01:443
+@host = 127.0.0.1:443
 @baseUrl = https://{{host}}/odata
 @entitySet = NutritionFact
 @finalUrl = {{baseUrl}}/{{entitySet}}

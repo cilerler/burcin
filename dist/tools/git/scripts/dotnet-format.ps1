@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 $projectRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "../../.."))
 
 Write-Host "`n🔍 Running dotnet format check..." -ForegroundColor Cyan
@@ -35,6 +35,8 @@ try {
     $formatArguments = @(
         "format",
         ".\BurcinCo.BurcinApp.slnx",
+        "--severity",
+        "error",
         "--include"
     ) + $stagedFiles + @(
         "--verify-no-changes",

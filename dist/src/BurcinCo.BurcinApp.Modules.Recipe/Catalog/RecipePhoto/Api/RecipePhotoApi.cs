@@ -1,6 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Diagnostics.Metrics;
+﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
 using BurcinCo.BurcinApp.Data;
@@ -32,7 +30,7 @@ internal static class RecipePhotoApi
 {
 	// Embedded base64 of a 67-byte 1x1 transparent PNG. Decoded once at type init; same bytes
 	// served on every download. Real impl would stream from blob storage per recipe.
-	private static readonly byte[] PlaceholderPngBytes = Convert.FromBase64String(
+	private static readonly byte[] _placeholderPngBytes = Convert.FromBase64String(
 		"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==");
 
 	public static IEndpointRouteBuilder Map(IEndpointRouteBuilder endpoints)
@@ -67,7 +65,8 @@ internal static class RecipePhotoApi
 		var exists = await db.Recipes.AsNoTracking()
 			.AnyAsync(r => r.Id == recipeId, cancellationToken)
 			.ConfigureAwait(false);
-		if (!exists) return Results.NotFound($"Recipe with Id={recipeId} not found.");
+		if (!exists)
+			return Results.NotFound($"Recipe with Id={recipeId} not found.");
 
 		var (token, expiresAt) = service.IssueToken(recipeId);
 		// Build absolute URL using the request's base. PathBase + scheme + host gives the same
@@ -81,17 +80,16 @@ internal static class RecipePhotoApi
 	private static IResult DownloadAsync(
 		string token,
 		IRecipePhotoService service,
-		IMeterFactory meterFactory)
+		RecipePhotoMetrics metrics)
 	{
 		var recipeId = service.ValidateToken(token);
-		if (recipeId is null) return Results.NotFound();
+		if (recipeId is null)
+			return Results.NotFound();
 
 		// Bump the served counter only on the success path; rejected counter is bumped inside
 		// the service so the rejection-reason tag stays attached.
-		var meter = meterFactory.Create(Constants.Metrics.MeterName);
-		meter.CreateCounter<long>(Constants.Metrics.DownloadServed, unit: "{download}")
-			.Add(1, new KeyValuePair<string, object?>(Constants.Tags.RecipeId, recipeId.Value));
+		metrics.RecordDownloadServed(recipeId.Value);
 
-		return Results.File(PlaceholderPngBytes, contentType: "image/png", fileDownloadName: $"recipe-{recipeId}.png");
+		return Results.File(_placeholderPngBytes, contentType: "image/png", fileDownloadName: $"recipe-{recipeId}.png");
 	}
 }

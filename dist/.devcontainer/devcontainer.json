@@ -1,7 +1,7 @@
 {
 	"$schema": "https://raw.githubusercontent.com/devcontainers/spec/main/schemas/devContainer.schema.json",
 	"name": "BurcinCo.BurcinApp",
-	"image": "mcr.microsoft.com/devcontainers/dotnet:2-10.0-noble",
+	"image": "mcr.microsoft.com/devcontainers/dotnet:3-11.0-resolute",
 	"features": {
 		"ghcr.io/microsoft/aspire-devcontainer-feature/aspire:2": {},
 		"ghcr.io/devcontainers/features/docker-in-docker:4": {},

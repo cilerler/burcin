@@ -9,7 +9,7 @@
 # fields. Also no SoftDelete column: the table has a cascading FK so its lifecycle is parent-driven,
 # which means DELETE is unconditionally hard (cascade from parent removes children — no soft-delete
 # trigger here, unlike Chef/CategoryCode/CategoryGroup).
-@host = 127.0.01:443
+@host = 127.0.0.1:443
 @baseUrl = https://{{host}}/odata
 @entitySet = CategoryCodeGroupMapping
 @finalUrl = {{baseUrl}}/{{entitySet}}

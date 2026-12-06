@@ -7,18 +7,18 @@ try {
 	dotnet new sln;
 	New-Item ".\src" -ItemType directory;
 	Set-Location ".\src";
-	dotnet new classlib -n BurcinCo.BurcinApp.Data --framework net10.0;
-	dotnet new classlib -n BurcinCo.BurcinApp.Models --framework net10.0;
+	dotnet new classlib -n BurcinCo.BurcinApp.Data --framework net11.0;
+	dotnet new classlib -n BurcinCo.BurcinApp.Models --framework net11.0;
 	dotnet add BurcinCo.BurcinApp.Data/BurcinCo.BurcinApp.Data.csproj reference BurcinCo.BurcinApp.Models/BurcinCo.BurcinApp.Models.csproj;
 	Remove-Item -Recurse -Force -Path .\* -Include Class1.cs;
 	dotnet sln "..\Scaffold.slnx" add ./BurcinCo.BurcinApp.Models/BurcinCo.BurcinApp.Models.csproj;
 	dotnet sln "..\Scaffold.slnx" add ./BurcinCo.BurcinApp.Data/BurcinCo.BurcinApp.Data.csproj;
 	Set-Location ".\BurcinCo.BurcinApp.Data";
-	dotnet add package Microsoft.EntityFrameworkCore.SqlServer --version 10.*;
+	dotnet add package Microsoft.EntityFrameworkCore.SqlServer --version 11.*;
 	Set-Location "..\BurcinCo.BurcinApp.Models";
-	dotnet add package Microsoft.EntityFrameworkCore.Abstractions --version 10.*;
-	dotnet add package Microsoft.EntityFrameworkCore.SqlServer --version 10.*;
-	dotnet add package Microsoft.EntityFrameworkCore.Design --version 10.*;
+	dotnet add package Microsoft.EntityFrameworkCore.Abstractions --version 11.*;
+	dotnet add package Microsoft.EntityFrameworkCore.SqlServer --version 11.*;
+	dotnet add package Microsoft.EntityFrameworkCore.Design --version 11.*;
 	dotnet ef dbcontext scaffold "data source=tcp:host.docker.internal,1433;initial catalog=BurcinDatabase;persist security info=True;user id=sa;password=passwordadmin1;MultipleActiveResultSets=True;Connection Timeout=30;Encrypt=True;TrustServerCertificate=False;App=Scaffold" Microsoft.EntityFrameworkCore.SqlServer `
 		--force  --no-onconfiguring --data-annotations `
 		--context-namespace "BurcinCo.BurcinApp.Data" --context-dir "..\BurcinCo.BurcinApp.Data" --context "BurcinCo.BurcinDatabaseDbContext" `

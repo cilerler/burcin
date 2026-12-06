@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Builder;
+﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 
 namespace BurcinCo.BurcinApp.Modules.Sourcing.Procurement.IngredientSupply.Api;
@@ -9,7 +9,6 @@ internal static class IngredientSupplyApi
 	{
 		app.MapGroup(Constants.RouteGroup)
 			.WithTags(Constants.OpenApiTag)
-			.WithOpenApi()
 			.MapRequestQuote()
 			.MapGetById();
 

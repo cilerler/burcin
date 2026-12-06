@@ -5,6 +5,7 @@ using BurcinCo.BurcinApp.Host.Api;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
@@ -101,7 +102,13 @@ internal static class ProgramExtensions
 		builder.Services.AddDistributedTracingService();
 
 		builder.Services.AddResponseCaching();
-		builder.Services.AddResponseCompression();
+		builder.Services.AddResponseCompression(options =>
+		{
+			options.Providers.Add<ZstandardCompressionProvider>();
+			options.Providers.Add<BrotliCompressionProvider>();
+			options.Providers.Add<GzipCompressionProvider>();
+		});
+		builder.Services.AddValidation();
 
 		builder.Services.AddFeatureManagement(builder.Configuration.GetSection(FeatureFlags.ConfigurationSectionName))
 			//.AddFeatureFilter<TargetingFilter>()
@@ -114,6 +121,8 @@ internal static class ProgramExtensions
 
 		builder.Services.AddHostedService<StartupBackgroundService>();
 		builder.Services.AddSingleton<StartupHealthCheck>();
+		var rabbitConnectionString = builder.Configuration["ConnectionStrings:RabbitMQConnection"]!;
+		builder.Services.AddSingleton(_ => new RabbitMqHealthCheckConnectionProvider(rabbitConnectionString));
 		builder.Services.AddResourceMonitoring();
 		builder.Services.AddHealthChecks()
 						.AddResourceUtilizationHealthCheck()
@@ -141,7 +150,7 @@ internal static class ProgramExtensions
 				tags: ["services", "ready"])
 #endif
 			.AddRabbitMQ(
-				rabbitConnectionString: builder.Configuration["ConnectionStrings:RabbitMQConnection"]!,
+				factory: static sp => sp.GetRequiredService<RabbitMqHealthCheckConnectionProvider>().GetConnectionAsync(),
 				name: "RabbitMQ",
 				failureStatus: Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Degraded,
 				tags: ["services", "ready"])
@@ -185,11 +194,11 @@ internal static class ProgramExtensions
 		var readyOptions = new HealthCheckOptions { Predicate = h => h.Tags.Contains("ready") };
 		var startupOptions = new HealthCheckOptions { Predicate = h => h.Tags.Contains("startup") };
 		var healthGroup = app.MapGroup("").AllowAnonymous();
-		healthGroup.MapHealthChecks("/health");
-		healthGroup.MapHealthChecks("/healthz", readyOptions);
-		healthGroup.MapHealthChecks("/healthz/ready", readyOptions);
-		healthGroup.MapHealthChecks("/healthz/live", liveOptions);
-		healthGroup.MapHealthChecks("/healthz/startup", startupOptions);
+		healthGroup.MapHealthChecks("/health").ShortCircuit();
+		healthGroup.MapHealthChecks("/healthz", readyOptions).ShortCircuit();
+		healthGroup.MapHealthChecks("/healthz/ready", readyOptions).ShortCircuit();
+		healthGroup.MapHealthChecks("/healthz/live", liveOptions).ShortCircuit();
+		healthGroup.MapHealthChecks("/healthz/startup", startupOptions).ShortCircuit();
 
 		app.UseMiddlewareForFeature<AppEnvironmentResponseHeadersMiddleware>(AppEnvironmentResponseHeadersSettings.FeatureFlag);
 
@@ -205,5 +214,56 @@ internal static class ProgramExtensions
 		}
 
 		return app;
+	}
+
+	private sealed class RabbitMqHealthCheckConnectionProvider(string connectionString) : IAsyncDisposable
+	{
+		private readonly System.Threading.SemaphoreSlim _gate = new(1, 1);
+		private RabbitMQ.Client.IConnection? _connection;
+
+		public async System.Threading.Tasks.Task<RabbitMQ.Client.IConnection> GetConnectionAsync()
+		{
+			if (_connection is { IsOpen: true })
+			{
+				return _connection;
+			}
+
+			await _gate.WaitAsync().ConfigureAwait(false);
+			try
+			{
+				if (_connection is { IsOpen: true })
+				{
+					return _connection;
+				}
+
+				if (_connection is not null)
+				{
+					await _connection.DisposeAsync().ConfigureAwait(false);
+					_connection = null;
+				}
+
+				var factory = new RabbitMQ.Client.ConnectionFactory
+				{
+					Uri = new Uri(connectionString),
+				};
+				_connection = await factory.CreateConnectionAsync().ConfigureAwait(false);
+				return _connection;
+			}
+			finally
+			{
+				_gate.Release();
+			}
+		}
+
+		public async System.Threading.Tasks.ValueTask DisposeAsync()
+		{
+			if (_connection is not null)
+			{
+				await _connection.DisposeAsync().ConfigureAwait(false);
+				_connection = null;
+			}
+
+			_gate.Dispose();
+		}
 	}
 }

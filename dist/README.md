@@ -162,7 +162,7 @@ boundary. Restore the workload and build or package the target platform explicit
 ```pwsh
 dotnet workload restore src/BurcinCo.BurcinApp.Client.Maui/BurcinCo.BurcinApp.Client.Maui.csproj
 dotnet build src/BurcinCo.BurcinApp.Client.Maui/BurcinCo.BurcinApp.Client.Maui.csproj `
-    --framework net10.0-windows10.0.19041.0
+    --framework net11.0-windows10.0.19041.0
 ```
 <!--#endif -->
 

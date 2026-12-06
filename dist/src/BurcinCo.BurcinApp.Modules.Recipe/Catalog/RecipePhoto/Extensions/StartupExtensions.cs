@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using BurcinCo.BurcinApp.Modules.Recipe.Catalog.RecipePhoto.Api;
 using BurcinCo.BurcinApp.Modules.Recipe.Catalog.RecipePhoto.Configuration;
 using BurcinCo.BurcinApp.Modules.Recipe.Catalog.RecipePhoto.Contracts;
@@ -20,6 +20,7 @@ public static class StartupExtensions
 
 		// Singleton: the service is stateless (HMAC computation only) and lifetime-agnostic.
 		services.AddSingleton<IRecipePhotoService, RecipePhotoService>();
+		services.AddSingleton<RecipePhotoMetrics>();
 
 		return services;
 	}

@@ -11,7 +11,7 @@
 # Token wire-format: {recipeId}.{expiryUnixSeconds}.{hmacBase64Url}
 # The HMAC is computed server-side from a secret in RecipePhotoSettings, so tokens issued by
 # one process / cluster only validate against the same secret.
-@host = 127.0.01:443
+@host = 127.0.0.1:443
 
 ###
 # @name IssueSignedUrl (step 1 of 2)

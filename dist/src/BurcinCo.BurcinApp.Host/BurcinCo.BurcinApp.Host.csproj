@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>net11.0</TargetFramework>
 		<UserSecretsId>BurcinCo.BurcinApp.Host</UserSecretsId>
 		<Version>0.1</Version>
 		<!-- <NoWarn>$(NoWarn);1591;1603;5119;1504;5104</NoWarn> -->
