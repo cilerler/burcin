@@ -21,7 +21,7 @@ and attribution remain Burcin.
 dotnet new install "Burcin.Templates.CSharp"
 
 # retrieves a specific version with source definition
-dotnet new install "Burcin.Templates.CSharp@10.0.26" --nuget-source https://api.nuget.org/v3/index.json
+dotnet new install "Burcin.Templates.CSharp@11.0.3" --nuget-source https://api.nuget.org/v3/index.json
 ```
 
 ## Update
@@ -56,7 +56,7 @@ dotnet new burcin --help
 ```pwsh
 cd "<PATH>"; #e.g. C:\Users\<USERNAME>\Source\local\<MYPROJECT>
 
-# Full Modular Polylith on .NET 10 (the canonical example):
+# Full Modular Polylith on .NET 11 (the canonical example):
 dotnet new burcin --name "MyFolder" `
     --OrganizationLegalName "MyOrganization, Inc." --OrganizationName "MyOrganization" --ProjectName "MyProject" `
     --DatabaseName "MyProjectDb" --Authors "Your Name" `
@@ -88,7 +88,7 @@ Gateway exposes that runner at `/portal`. MAUI owns its native shell and the app
 required by `BlazorWebView`; it maps the shared `Routes` component directly and does not duplicate the
 shared UI.
 
-Every generated repository includes a modern .NET 10 + Aspire Dev Container with Docker-in-Docker. See the
+Every generated repository includes a modern .NET 11 + Aspire Dev Container with Docker-in-Docker. See the
 [generated-project setup instructions](dist/README.md#prerequisites) for its host requirements, persistent
 development state, and native-MAUI boundary.
 

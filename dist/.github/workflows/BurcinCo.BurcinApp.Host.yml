@@ -24,6 +24,10 @@ on:
       - 'src/BurcinCo.BurcinApp.*/**'
   #--endif
 
+permissions:
+  contents: write
+  packages: write
+
 env:
   productionBranch: 'main'
   stagingBranch: 'release-preview'

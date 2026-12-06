@@ -21,6 +21,10 @@ on:
     - 'burcin.pack.csproj'
     - 'dist/**'
 
+permissions:
+  contents: write
+  packages: write
+
 env:
   version: '11.0'
   productionBranch: 'main'
